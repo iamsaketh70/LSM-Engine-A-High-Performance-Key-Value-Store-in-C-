@@ -1,0 +1,2 @@
+C:\Users\Saket\anaconda3\Library\mingw-w64\bin\ar.exe qc liblsm_query_lib.a CMakeFiles/lsm_query_lib.dir/src/query_parser.cpp.obj CMakeFiles/lsm_query_lib.dir/src/query_optimizer.cpp.obj CMakeFiles/lsm_query_lib.dir/src/query_executor.cpp.obj
+C:\Users\Saket\anaconda3\Library\mingw-w64\bin\ranlib.exe liblsm_query_lib.a
