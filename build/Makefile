@@ -180,6 +180,19 @@ lsmql/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\lsmql.dir\build.make CMakeFiles/lsmql.dir/build
 .PHONY : lsmql/fast
 
+#=============================================================================
+# Target rules for targets named lsm_server
+
+# Build rule for target.
+lsm_server: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 lsm_server
+.PHONY : lsm_server
+
+# fast build rule for target.
+lsm_server/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\lsm_server.dir\build.make CMakeFiles/lsm_server.dir/build
+.PHONY : lsm_server/fast
+
 src/benchmark.obj: src/benchmark.cpp.obj
 .PHONY : src/benchmark.obj
 
@@ -275,6 +288,30 @@ src/lsm_engine.s: src/lsm_engine.cpp.s
 src/lsm_engine.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\lsm_engine_lib.dir\build.make CMakeFiles/lsm_engine_lib.dir/src/lsm_engine.cpp.s
 .PHONY : src/lsm_engine.cpp.s
+
+src/lsm_server.obj: src/lsm_server.cpp.obj
+.PHONY : src/lsm_server.obj
+
+# target to build an object file
+src/lsm_server.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\lsm_server.dir\build.make CMakeFiles/lsm_server.dir/src/lsm_server.cpp.obj
+.PHONY : src/lsm_server.cpp.obj
+
+src/lsm_server.i: src/lsm_server.cpp.i
+.PHONY : src/lsm_server.i
+
+# target to preprocess a source file
+src/lsm_server.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\lsm_server.dir\build.make CMakeFiles/lsm_server.dir/src/lsm_server.cpp.i
+.PHONY : src/lsm_server.cpp.i
+
+src/lsm_server.s: src/lsm_server.cpp.s
+.PHONY : src/lsm_server.s
+
+# target to generate assembly for a file
+src/lsm_server.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\lsm_server.dir\build.make CMakeFiles/lsm_server.dir/src/lsm_server.cpp.s
+.PHONY : src/lsm_server.cpp.s
 
 src/main.obj: src/main.cpp.obj
 .PHONY : src/main.obj
@@ -504,6 +541,7 @@ help:
 	@echo ... lsm_engine
 	@echo ... lsm_engine_lib
 	@echo ... lsm_query_lib
+	@echo ... lsm_server
 	@echo ... lsmql
 	@echo ... src/benchmark.obj
 	@echo ... src/benchmark.i
@@ -517,6 +555,9 @@ help:
 	@echo ... src/lsm_engine.obj
 	@echo ... src/lsm_engine.i
 	@echo ... src/lsm_engine.s
+	@echo ... src/lsm_server.obj
+	@echo ... src/lsm_server.i
+	@echo ... src/lsm_server.s
 	@echo ... src/main.obj
 	@echo ... src/main.i
 	@echo ... src/main.s

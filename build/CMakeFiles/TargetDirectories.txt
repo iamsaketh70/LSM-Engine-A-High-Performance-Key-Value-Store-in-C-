@@ -3,5 +3,6 @@ C:/Users/Saket/OneDrive/Desktop/system_project/build/CMakeFiles/lsm_query_lib.di
 C:/Users/Saket/OneDrive/Desktop/system_project/build/CMakeFiles/lsm_engine.dir
 C:/Users/Saket/OneDrive/Desktop/system_project/build/CMakeFiles/lsm_benchmark.dir
 C:/Users/Saket/OneDrive/Desktop/system_project/build/CMakeFiles/lsmql.dir
+C:/Users/Saket/OneDrive/Desktop/system_project/build/CMakeFiles/lsm_server.dir
 C:/Users/Saket/OneDrive/Desktop/system_project/build/CMakeFiles/edit_cache.dir
 C:/Users/Saket/OneDrive/Desktop/system_project/build/CMakeFiles/rebuild_cache.dir

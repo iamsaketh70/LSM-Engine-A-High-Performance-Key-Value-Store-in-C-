@@ -63,4 +63,5 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/lsm_engine.dir/DependInfo.cmake"
   "CMakeFiles/lsm_benchmark.dir/DependInfo.cmake"
   "CMakeFiles/lsmql.dir/DependInfo.cmake"
+  "CMakeFiles/lsm_server.dir/DependInfo.cmake"
   )

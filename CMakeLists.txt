@@ -48,3 +48,6 @@ target_link_libraries(lsm_benchmark PRIVATE lsm_engine_lib)
 
 add_executable(lsmql src/query_repl.cpp)
 target_link_libraries(lsmql PRIVATE lsm_query_lib)
+
+add_executable(lsm_server src/lsm_server.cpp)
+target_link_libraries(lsm_server PRIVATE lsm_query_lib)

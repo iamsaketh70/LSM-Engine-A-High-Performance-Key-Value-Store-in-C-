@@ -1,4 +1,30 @@
-# LSM-Engine: High-Performance Key-Value Storage Engine
+# LSM-RAG: Intelligent Document Retrieval System
+
+A **Retrieval-Augmented Generation (RAG)** system built on a custom **LSM-Tree storage engine** in C++, connected to **Llama 3.2** via Ollama for local, private AI inference.
+
+The system solves LLM hallucination by building a high-performance "Librarian" (LSM-Tree + inverted index) that finds the exact relevant pages from a textbook and feeds them to a "Reader" (Llama 3.2) for 100% factual accuracy.
+
+## Quick Start
+
+```bash
+# 1. Build the C++ engine
+cmake -S . -B build
+cmake --build build
+
+# 2. Install Python dependencies
+pip install -r rag/requirements.txt
+
+# 3. Start Ollama (in a separate terminal)
+ollama serve
+ollama pull llama3.2
+
+# 4. Launch the RAG application
+python rag/app.py
+```
+
+---
+
+## LSM-Tree Storage Engine
 
 A persistent key-value storage engine built in C++ using the **Log-Structured Merge Tree (LSM-Tree)** architecture. Designed for heavy write workloads, this engine converts random writes into sequential I/O for maximum throughput.
 
@@ -231,21 +257,89 @@ system_project/
 │   ├── query_parser.h     # Lexer and parser interface
 │   ├── query_optimizer.h  # Query optimizer interface
 │   └── query_executor.h   # Query executor interface
-└── src/
-    ├── bloom_filter.cpp
-    ├── skiplist.cpp
-    ├── memtable.cpp
-    ├── wal.cpp
-    ├── sstable.cpp
-    ├── compactor.cpp
-    ├── lsm_engine.cpp
-    ├── query_parser.cpp    # LSMQL lexer + parser
-    ├── query_optimizer.cpp # Query plan optimization
-    ├── query_executor.cpp  # Query execution engine
-    ├── query_repl.cpp      # Interactive REPL shell
-    ├── main.cpp            # Test suite
-    └── benchmark.cpp       # Performance benchmark
+├── src/
+│   ├── bloom_filter.cpp
+│   ├── skiplist.cpp
+│   ├── memtable.cpp
+│   ├── wal.cpp
+│   ├── sstable.cpp
+│   ├── compactor.cpp
+│   ├── lsm_engine.cpp
+│   ├── query_parser.cpp    # LSMQL lexer + parser
+│   ├── query_optimizer.cpp # Query plan optimization
+│   ├── query_executor.cpp  # Query execution engine
+│   ├── query_repl.cpp      # Interactive REPL shell
+│   ├── lsm_server.cpp      # JSON query server (Python bridge)
+│   ├── main.cpp            # Test suite
+│   └── benchmark.cpp       # Performance benchmark
+└── rag/                     # RAG application (Python)
+    ├── requirements.txt     # Python dependencies
+    ├── config.py            # Paths, model config
+    ├── text_utils.py        # Tokenizer, stop words
+    ├── lsm_client.py        # Python ↔ C++ bridge
+    ├── ingest.py            # PDF extraction + ingestion
+    ├── retrieval.py         # BM25 retrieval engine
+    ├── llm_client.py        # Ollama / Llama 3.2 client
+    └── app.py               # Main RAG application
 ```
+
+## LSM-RAG Architecture
+
+```
+  User Question                        Response
+       |                                  ^
+       v                                  |
+  +-----------+    Top K Pages    +--------------+
+  | Retrieval | ----------------> | Llama 3.2    |
+  | (BM25)    |                   | via Ollama   |
+  +-----------+                   +--------------+
+       |
+       v
+  +-----------+     JSON/Pipe     +--------------+
+  | Python    | <===============> | C++ LSM      |
+  | Client    |                   | Server       |
+  +-----------+                   +--------------+
+                                        |
+                              +---------+---------+
+                              |         |         |
+                           MemTable  SSTables  Inverted
+                          (SkipList)  (Disk)    Index
+```
+
+### Four-Phase Workflow
+
+**Phase I – Ingestion**: Python extracts text from a PDF (PyMuPDF), tokenizes every page, builds a BM25 inverted index, and stores everything in the LSM database via LSMQL commands.
+
+**Phase II – Storage**: The C++ LSM-Tree engine stores pages (`page:<N>` → text), per-page word counts (`pagelen:<N>`), and the inverted index (`idx:<term>` → `page:freq,...`). Bloom filters and sparse indices enable fast retrieval.
+
+**Phase III – Retrieval**: When a user asks a question, the Python retrieval engine tokenizes the query, looks up each term in the inverted index via the C++ server, computes BM25 scores, and returns the top-K most relevant pages.
+
+**Phase IV – Generation**: The retrieved pages are sent to Llama 3.2 (via Ollama) with a strict instruction: "Answer using ONLY this text." The model generates a factual response grounded in the textbook content.
+
+### Storage Schema
+
+| Key Pattern | Value | Purpose |
+|---|---|---|
+| `page:<NNNN>` | Full page text | Raw page storage |
+| `pagelen:<NNNN>` | Word count | BM25 normalization |
+| `idx:<term>` | `page:freq,page:freq,...` | Inverted index |
+| `meta:total_pages` | Count | Document metadata |
+| `meta:avg_page_len` | Average | BM25 parameter |
+| `meta:doc_name` | Filename | Display name |
+
+### Running the RAG App
+
+```bash
+python rag/app.py                    # Uses default PDF
+python rag/app.py path/to/book.pdf   # Custom PDF
+```
+
+Features:
+- Auto-detects first run and ingests the PDF automatically
+- Streams LLM responses token-by-token
+- Shows source pages with relevance scores
+- Works in retrieval-only mode if Ollama is offline
+- `search <query>` command for retrieval without LLM
 
 ## Technical Challenges Addressed
 
